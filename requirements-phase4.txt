@@ -1,0 +1,8 @@
+# OrderFlow - Phase 4
+# Python 3.12
+
+pyarrow==26.0.1
+psycopg==3.3.10
+python-dotenv==1.2.4
+dbt-core==1.12.8
+dbt-postgres==1.11.0

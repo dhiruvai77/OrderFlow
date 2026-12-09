@@ -1,0 +1,113 @@
+
+version: 2
+
+sources:
+  - name: gold
+    description: >
+      Validated OrderFlow Gold datasets loaded into
+      PostgreSQL from Parquet using PyArrow and Psycopg.
+
+    database: orderflow
+    schema: analytics
+
+    tables:
+      - name: dim_customer
+        description: >
+          Customer dimension. Each customer_id is unique.
+          customer_unique_id identifies repeat customers.
+
+        columns:
+          - name: customer_id
+            data_tests:
+              - not_null
+              - unique
+
+          - name: customer_unique_id
+
+      - name: dim_seller
+        description: >
+          Seller dimension containing seller identifiers,
+          locations and state information.
+
+        columns:
+          - name: seller_id
+            data_tests:
+              - not_null
+              - unique
+
+      - name: dim_product
+        description: >
+          Product dimension with category translations
+          and physical product attributes.
+
+        columns:
+          - name: product_id
+            data_tests:
+              - not_null
+              - unique
+
+      - name: dim_date
+        description: >
+          Calendar dimension used for purchase-date
+          analysis across Gold fact tables.
+
+        columns:
+          - name: date_key
+            data_tests:
+              - not_null
+              - unique
+
+      - name: fct_order_items
+        description: >
+          Order-item fact table. Grain is one row per
+          order_id and order_item_id combination.
+
+        columns:
+          - name: order_id
+            data_tests:
+              - not_null
+
+          - name: order_item_id
+            data_tests:
+              - not_null
+
+      - name: fct_payments
+        description: >
+          Payment fact table. Grain is one payment entry
+          per order_id and payment_sequential combination.
+
+        columns:
+          - name: order_id
+            data_tests:
+              - not_null
+
+          - name: payment_sequential
+            data_tests:
+              - not_null
+
+      - name: fct_orders
+        description: >
+          Order-level fact table containing order status,
+          delivery metrics, payment reconciliation,
+          and aggregated financial values.
+
+        columns:
+          - name: order_id
+            data_tests:
+              - not_null
+              - unique
+
+      - name: fct_reviews
+        description: >
+          Review fact table containing scores,
+          review comments and delivery-related metrics.
+          Grain is review_id and order_id.
+
+        columns:
+          - name: review_id
+            data_tests:
+              - not_null
+
+          - name: order_id
+            data_tests:
+              - not_null

@@ -1,0 +1,142 @@
+
+version: 2
+
+models:
+  - name: mart_monthly_sales
+
+    description: >
+      Monthly sales performance based on Gold
+      order-item facts and the date dimension.
+      Values represent listed merchandise and
+      freight, not recognized accounting revenue.
+      Grain is one row per purchase year-month.
+
+    columns:
+      - name: year_month
+        description: Purchase year and month.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: year
+        description: Purchase year.
+        data_tests:
+          - not_null
+
+      - name: month
+        description: Purchase month number.
+        data_tests:
+          - not_null
+
+      - name: total_orders
+        description: Distinct orders with items.
+        data_tests:
+          - not_null
+
+      - name: total_items
+        description: Total order-item records.
+        data_tests:
+          - not_null
+
+      - name: merchandise_value
+        description: Total item prices in BRL.
+        data_tests:
+          - not_null
+
+      - name: freight_value
+        description: Total freight value in BRL.
+        data_tests:
+          - not_null
+
+      - name: total_listed_value
+        description: Merchandise plus freight in BRL.
+        data_tests:
+          - not_null
+
+      - name: avg_listed_value_per_order
+        description: Average listed value per distinct order.
+        data_tests:
+          - not_null
+
+  - name: mart_payment_methods
+    description: >
+      Payment method performance based on Gold
+      payment records. Each row represents one
+      payment type. Financial values are in BRL.
+
+    columns:
+      - name: payment_type
+        description: Payment method category.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: payment_entries
+        description: Number of payment entries.
+        data_tests:
+          - not_null
+
+      - name: distinct_orders
+        description: Distinct orders using this method.
+        data_tests:
+          - not_null
+
+      - name: total_payment_value
+        description: Total payment amount in BRL.
+        data_tests:
+          - not_null
+
+      - name: avg_payment_value
+        description: Mean payment value per entry.
+        data_tests:
+          - not_null
+
+      - name: payment_value_share_pct
+        description: Share of overall payment value.
+        data_tests:
+          - not_null
+
+
+  - name: mart_delivery_performance
+    description: >
+      Monthly delivery performance based on Gold
+      orders that satisfy delivery metric
+      eligibility rules. Grain is one row per
+      purchase year-month.
+
+    columns:
+      - name: year_month
+        description: Purchase year and month.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: eligible_orders
+        description: Eligible orders for delivery analysis.
+        data_tests:
+          - not_null
+
+      - name: late_orders
+        description: Eligible orders delivered late.
+        data_tests:
+          - not_null
+
+      - name: on_time_orders
+        description: Eligible orders not delivered late.
+        data_tests:
+          - not_null
+
+      - name: unknown_late_status_orders
+        description: Eligible orders with unknown late status.
+        data_tests:
+          - not_null
+
+      - name: avg_delivery_days
+        description: Average delivery duration in days.
+        data_tests:
+          - not_null
+
+      - name: late_delivery_rate_pct
+        description: Percentage of eligible orders delivered late.
+        data_tests:
+          - not_null

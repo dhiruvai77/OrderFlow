@@ -29,3 +29,26 @@ logs/
 .idea/
 .DS_Store
 Thumbs.db
+
+# =====================================
+# PostgreSQL and dbt — Phase 4
+# =====================================
+
+# Credentials
+.env
+
+# dbt-generated artifacts
+/dbt/orderflow/target/
+/dbt/orderflow/logs/
+/dbt/orderflow/dbt_packages/
+
+# Temporary schema inspection output
+/gold_schemas.txt
+
+# Python cache
+__pycache__/
+*.pyc
+
+
+# dbt user-specific configuration
+/dbt/orderflow/.user.yml

@@ -8,15 +8,15 @@ The project is developed incrementally, beginning with a local PySpark data lake
 
 ## 1. Project Overview
 
-OrderFlow implements a **Medallion Architecture** consisting of three data processing layers:
+OrderFlow implements a **Medallion Architecture** with three data processing layers:
 
 - **Bronze:** Ingest and preserve source datasets in Parquet format.
 - **Silver:** Clean, standardize, transform, and validate the ingested data.
 - **Gold:** Create business-oriented fact and dimension tables for analytics.
 
-The initial Bronze, Silver, and Gold pipelines have been implemented using Python and PySpark.
+Python and PySpark process the source data locally. The eight validated Gold datasets are then loaded into a **PostgreSQL analytical warehouse** using PyArrow and Psycopg. **dbt Core** builds and tests SQL reporting views on top of those tables.
 
-The current implementation runs locally, with processed datasets stored as Parquet files.
+**Implemented:** Bronze, Silver, Gold, PostgreSQL, and dbt. **Planned:** orchestration, streaming, object storage, dashboards, and automated deployment.
 
 ## 2. Dataset
 
@@ -46,111 +46,110 @@ Raw and processed datasets are excluded from version control.
 
 ### Implemented
 
-| Technology | Purpose |
+| Technology | Version / role |
 |---|---|
-| Python | Data engineering scripts and validation |
-| PySpark | Distributed-style data processing and transformations |
-| Apache Parquet | Columnar storage for Bronze, Silver, and Gold datasets |
-| Git and GitHub | Version control and project documentation |
-| Windows CMD | Local development and pipeline execution |
+| Python | 3.12.10 — pipeline scripting and validation |
+| Java | 17 — local Spark runtime |
+| PySpark | 4.1.2 — Bronze, Silver, and Gold processing |
+| Apache Parquet | Columnar storage for the local data lake |
+| PyArrow | 26.0.1 — read Gold Parquet for warehouse loading |
+| Psycopg | 3.3.10 — PostgreSQL `COPY` loading |
+| python-dotenv | 1.2.4 — load local database environment variables |
+| PostgreSQL | 18.7 — relational analytical warehouse |
+| dbt Core | 1.12.8 — SQL reporting models, tests, and lineage |
+| dbt-postgres | 1.11.0 — PostgreSQL adapter |
+| Git and GitHub | Version control and documentation |
+| Windows CMD and VS Code | Local development workflow |
 
 ### Planned
 
-| Technology | Purpose |
+| Technology | Intended purpose |
 |---|---|
-| PostgreSQL | Relational data warehouse and SQL analytics |
-| dbt | SQL transformations, testing, and documentation |
 | Apache Airflow | Pipeline orchestration and scheduling |
-| Apache Kafka | Event streaming and real-time data ingestion |
-| Docker | Containerization and reproducible environments |
-| MinIO / AWS S3 | Object storage for the data lake |
-| BI dashboards | Business reporting and visualization |
+| Apache Kafka | Event streaming and real-time ingestion |
+| MinIO / AWS S3 | S3-compatible / cloud object storage |
+| BI dashboards | Reporting and visualization |
+| Docker | Containerization and reproducible deployment |
+| Cloud deployment | Hosted infrastructure and automation |
 
-These additional technologies will be introduced in later project phases.
+Planned technologies are not yet part of the working pipeline.
 
 ## 4. Data Architecture
 
-The current data pipeline follows the Medallion Architecture:
-
 ```text
-Olist CSV Files
-       |
-       v
-+-----------------------------+
-| Bronze Layer                |
-| PySpark CSV ingestion       |
-| Parquet storage             |
-| Ingestion metadata          |
-+-----------------------------+
-       |
-       v
-+-----------------------------+
-| Silver Layer                |
-| Data type conversion        |
-| Data standardization        |
-| Data quality flags          |
-| Referential integrity       |
-+-----------------------------+
-       |
-       v
-+-----------------------------+
-| Gold Layer                  |
-| Dimension tables            |
-| Fact tables                 |
-| Business metrics            |
-| Financial reconciliation    |
-+-----------------------------+
-       |
-       v
-PostgreSQL + dbt (Planned)
-       |
-       v
-Business Intelligence Dashboards
+Olist CSV files (9 datasets)
+          |
+          v
+  Bronze — PySpark / Parquet
+          |
+          v
+  Silver — PySpark / Parquet
+          |    typed fields, quality flags, consistency checks
+          v
+  Gold — PySpark / Parquet
+          |    4 dimensions + 4 facts
+          v
+  PyArrow + Psycopg COPY
+          |
+          v
+  PostgreSQL: analytics schema
+          |    8 validated tables / 551,462 records
+          v
+  dbt Core: source() + SQL models + tests
+          |
+          v
+  PostgreSQL: marts schema
+          |    monthly sales / payment methods / delivery performance
+          v
+  BI dashboards (planned)
 ```
 
-### Current storage structure
+### Local data lake
 
 ```text
 data/
-├── raw/
-│   └── olist/
-├── bronze/
-│   └── olist/
-├── silver/
-│   └── olist/
-└── gold/
-    └── olist/
+├── raw/olist/       # Downloaded source CSV files
+├── bronze/olist/    # Ingested Parquet datasets
+├── silver/olist/    # Cleaned Parquet datasets
+└── gold/olist/      # Dimension and fact Parquet datasets
 ```
 
-Bronze, Silver, and Gold datasets are currently stored locally as Parquet files.
+### PostgreSQL database organization
 
-Future phases will introduce S3-compatible object storage.
+| Schema | Purpose | Status |
+|---|---|---|
+| `staging` | Reserved for future imported and intermediate SQL tables | Created; not populated |
+| `analytics` | Eight validated Gold tables loaded from Parquet | Implemented |
+| `marts` | Three dbt-managed business reporting views | Implemented |
+
+Raw and processed data remain local; they are not stored in Git. PostgreSQL complements rather than replaces the Parquet-based data lake.
 
 ## 5. Project Roadmap
 
 ### Completed
 
-- [x] Explore and profile the Olist datasets
-- [x] Implement Bronze ingestion using PySpark
-- [x] Validate Bronze row counts and source-data preservation
-- [x] Implement Silver transformations for all nine datasets
-- [x] Add Silver data quality indicators
-- [x] Validate Silver schemas, keys, and relationships
-- [x] Design Gold fact and dimension models
-- [x] Implement four Gold dimension tables
-- [x] Implement four Gold fact tables
-- [x] Validate Gold row counts, relationships, and financial consistency
+- [x] Explore and profile the nine Olist datasets.
+- [x] Implement and validate Bronze ingestion using PySpark.
+- [x] Implement Silver transformations and quality flags for all nine datasets.
+- [x] Validate Silver schemas, keys, and relationships.
+- [x] Build four Gold dimensions and four Gold facts.
+- [x] Validate Gold row counts, relationships, and financial metrics.
+- [x] Create the PostgreSQL `orderflow` database, schemas, and limited application login.
+- [x] Load all eight Gold models into PostgreSQL with PyArrow and Psycopg `COPY`.
+- [x] Pass 35 automated PostgreSQL warehouse checks.
+- [x] Configure dbt Core and declare eight Gold sources.
+- [x] Build three dbt reporting views.
+- [x] Pass 44 dbt tests, including three business reconciliation tests.
+- [x] Generate dbt documentation and lineage metadata.
 
 ### Upcoming
 
-- [ ] Implement PostgreSQL integration
-- [ ] Introduce dbt models and automated data tests
-- [ ] Add Apache Airflow orchestration
-- [ ] Implement Kafka-based streaming
-- [ ] Integrate MinIO / AWS S3 object storage
-- [ ] Build business intelligence dashboards
-- [ ] Add Docker-based deployment
-- [ ] Explore cloud deployment
+- [ ] Add Apache Airflow orchestration.
+- [ ] Implement Kafka-based streaming.
+- [ ] Integrate MinIO / AWS S3 object storage.
+- [ ] Build business intelligence dashboards.
+- [ ] Add Docker-based deployment and automated CI/CD.
+- [ ] Explore cloud deployment and monitoring.
 
 ## 6. Bronze Layer
 
@@ -300,7 +299,94 @@ The Gold validation successfully verified:
 
 All implemented Gold validation checks passed.
 
-## 9. Business Insights
+## 9. PostgreSQL Data Warehouse and dbt (Phase 4)
+
+### 9.1 Gold-to-PostgreSQL loading
+
+The `orderflow` PostgreSQL database contains eight tables in `analytics`:
+
+| Table | Grain | PostgreSQL rows |
+|---|---|---:|
+| `dim_customer` | Customer ID | 99,441 |
+| `dim_seller` | Seller ID | 3,095 |
+| `dim_product` | Product ID | 32,951 |
+| `dim_date` | Calendar date | 774 |
+| `fct_order_items` | Order ID + item ID | 112,650 |
+| `fct_payments` | Order ID + payment sequence | 103,886 |
+| `fct_orders` | Order ID | 99,441 |
+| `fct_reviews` | Review ID + order ID | 99,224 |
+| **Total** | | **551,462** |
+
+The reusable loader `scripts/postgres/load_gold.py` reads Parquet in batches (2,000 records), maps Arrow types to PostgreSQL types, creates tables where needed, and transfers data using `COPY`. Each table runs in its own transaction and is validated before commit. Rerunning the loader performs a full refresh, not an incremental update.
+
+```cmd
+python scripts\postgres\load_gold.py --tables dim_customer dim_seller dim_product dim_date fct_order_items fct_payments fct_orders fct_reviews
+```
+
+Additional utilities include `scripts/postgres/test_connection.py`, `load_sellers.py` (initial proof of concept), and `inspect_gold_schemas.py`.
+
+### 9.2 PostgreSQL warehouse validation
+
+```cmd
+python scripts\postgres\validate_warehouse.py
+```
+
+The warehouse validation completed **35/35 checks**:
+
+| Validation area | Checks |
+|---|---:|
+| Gold table row counts | 8 |
+| Foreign-key relationship checks | 13 |
+| Financial totals and aggregation consistency | 8 |
+| Payment reconciliation classification | 3 |
+| Review score distribution | 3 |
+
+All tested foreign-key relationships had zero orphans. These are data quality queries; the checks do not imply that SQL `FOREIGN KEY` constraints have been created on every table.
+
+### 9.3 dbt project
+
+The dbt project is located in `dbt/orderflow/`. It registers the eight `analytics` tables as dbt sources and creates three SQL **views** in the PostgreSQL `marts` schema.
+
+| Model | Grain | Records | Key metrics |
+|---|---|---:|---|
+| `mart_monthly_sales` | Purchase year-month | 24 | Item counts, distinct orders, merchandise, freight, listed value |
+| `mart_payment_methods` | Payment method | 5 | Entries, orders, value, average payment, share |
+| `mart_delivery_performance` | Eligible delivery purchase year-month | 23 | Eligible orders, late/on-time counts, delivery days, late rate |
+
+The sales mart reports **listed merchandise and freight**, not confirmed accounting revenue. Payment and order-item amounts are kept separate to avoid join fanout. Delivery analyses use the Gold `is_delivery_metric_eligible` flag.
+
+```cmd
+dbt debug --project-dir dbt\orderflow --profiles-dir dbt\orderflow
+dbt build --project-dir dbt\orderflow --profiles-dir dbt\orderflow
+dbt test --project-dir dbt\orderflow --profiles-dir dbt\orderflow
+```
+
+### 9.4 dbt data quality and lineage
+
+The dbt project has **44 passing tests**:
+
+| Test category | Count |
+|---|---:|
+| Source not-null / unique tests | 16 |
+| Monthly sales model tests | 10 |
+| Payment method model tests | 7 |
+| Delivery performance model tests | 8 |
+| Singular business reconciliation tests | 3 |
+
+Singular SQL tests compare mart aggregates against underlying Gold facts and check delivery classification consistency. Source references use `source()`; model and test dependencies use `ref()`, enabling dbt lineage metadata.
+
+Generate and serve local documentation:
+
+```cmd
+dbt docs generate --project-dir dbt\orderflow --profiles-dir dbt\orderflow
+dbt docs serve --project-dir dbt\orderflow --profiles-dir dbt\orderflow --port 8080
+```
+
+Open `http://localhost:8080` while the docs server is running. Generated `target/` and `logs/` files are not version-controlled.
+
+**Detailed design:** [PostgreSQL and dbt Architecture](docs/postgresql_dbt_architecture.md).
+
+## 10. Business Insights
 
 The Gold Layer produces reusable business measures for sales analysis, financial reconciliation, delivery performance, and customer satisfaction.
 
@@ -338,7 +424,7 @@ This analysis indicates a strong association between delivery delays and lower c
 
 The results are observational and should not be interpreted as proof of causation.
 
-## 10. Project Documentation
+## 11. Project Documentation
 
 Detailed project documentation is available in the `docs/` directory:
 
@@ -346,93 +432,123 @@ Detailed project documentation is available in the `docs/` directory:
 - [Bronze Layer Architecture](docs/bronze_architecture.md)
 - [Silver Layer Architecture](docs/silver_architecture.md)
 - [Gold Layer Architecture](docs/gold_architecture.md)
+- [PostgreSQL and dbt Architecture](docs/postgresql_dbt_architecture.md)
 
-## 11. Getting Started
+## 12. Getting Started
 
 ### Prerequisites
 
-The current local development environment uses:
+- Windows CMD, Git, and Python 3.12.
+- Java 17 and a compatible PySpark/Hadoop local setup for rebuilding Bronze, Silver, and Gold.
+- PostgreSQL 18 (tested with 18.7), running on `localhost:5432`.
+- Access to the Olist CSV dataset (not included in this repository).
 
-- Python 3.12
-- Java 17
-- PySpark 4.1.2
-- Git
-- Windows CMD
+> **Windows note:** This development machine's Application Control policy blocked the Hadoop native DLL. Phase 4 reads the already-created Gold Parquet datasets directly through PyArrow, avoiding that DLL. Rebuilding Bronze–Gold with PySpark on another Windows machine may require an approved, working Hadoop native environment or a Linux/container setup. Do not disable security controls as a workaround.
 
-Windows Spark execution may also require Hadoop-compatible native utilities and corresponding environment configuration.
-
-### Clone the repository
+### Clone and activate the environment
 
 ```cmd
 git clone https://github.com/dhiruvai77/OrderFlow.git
 cd OrderFlow
-```
-
-### Create a Python virtual environment
-
-```cmd
 python -m venv .venv
 .venv\Scripts\activate.bat
 ```
 
-### Install Python dependencies
+### Install dependencies
 
-Install the Python packages required for the implemented pipeline:
+For Bronze–Gold processing:
 
 ```cmd
 python -m pip install pandas pyspark==4.1.2
 ```
 
-A pinned `requirements.txt` will be introduced to make dependency installation more reproducible.
+For PostgreSQL loading and dbt (versions tested in Phase 4):
 
-### Download the dataset
-
-Download the Olist dataset from Kaggle and extract all nine CSV files into:
-
-```text
-data/raw/olist/
+```cmd
+python -m pip install pyarrow==26.0.1 psycopg==3.3.10 python-dotenv==1.2.4 dbt-core==1.12.8 dbt-postgres==1.11.0
+python -m pip check
 ```
 
-The raw datasets are not included in this GitHub repository.
+The loader uses **Psycopg 3**, without the optional `psycopg[binary]` package. `dbt-postgres` installs its own PostgreSQL driver. Package installation and support may vary by platform and Python version.
 
-### Inspect the source data
+### Download the data and run Bronze–Gold
+
+Download the [Olist dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and place the nine CSV files under `data/raw/olist/`.
 
 ```cmd
 python scripts\inspect_data.py
+python scripts\ingest_all.py
+python scripts\validate_bronze.py
+python scripts\validate_reviews_full.py
+
+python scripts\silver\transform_orders.py
+python scripts\silver\transform_dimensions.py
+python scripts\silver\transform_transactions.py
+python scripts\silver\transform_reviews.py
+python scripts\silver\transform_reference_data.py
+python scripts\silver\validate_silver.py
+
+python scripts\gold\build_dimensions.py
+python scripts\gold\build_product.py
+python scripts\gold\build_date.py
+python scripts\gold\build_order_items.py
+python scripts\gold\build_payments.py
+python scripts\gold\build_orders.py
+python scripts\gold\build_reviews.py
+python scripts\gold\validate_gold.py
 ```
 
-### Execute the pipeline
+### Configure PostgreSQL and credentials
 
-Run the Bronze ingestion scripts first, followed by Silver transformations and Gold model-building scripts.
+Create a PostgreSQL database named `orderflow`, with `staging`, `analytics`, and `marts` schemas. Create a non-superuser login `orderflow_app` with `CONNECT` permission and `USAGE, CREATE` permissions on the three schemas. The `docs/postgresql_dbt_architecture.md` document explains the implemented design.
 
-Execute the scripts in the order documented above to satisfy their data dependencies.
+Create a local `.env` file in the repository root (do **not** commit it):
 
-Validate each layer before proceeding to the next.
+```dotenv
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=orderflow
+DB_USER=orderflow_app
+DB_PASSWORD=YOUR_LOCAL_PASSWORD
+```
 
-## 12. Current Limitations
+From the OrderFlow root CMD session with `.venv` active, test the connection and load Gold data:
 
-The project is an evolving portfolio implementation rather than a fully deployed production system.
+```cmd
+python scripts\postgres\test_connection.py
+python scripts\postgres\load_gold.py --tables dim_customer dim_seller dim_product dim_date fct_order_items fct_payments fct_orders fct_reviews
+python scripts\postgres\validate_warehouse.py
+```
 
-Current limitations include:
+Then build and test dbt views:
 
-- Local filesystem storage rather than S3-compatible object storage.
-- Full-refresh transformations rather than incremental processing.
-- Manual execution instead of automated scheduling.
-- Fixed historical data rather than live streaming.
-- Selected data quality checks rather than exhaustive source reconciliation.
-- No implemented PostgreSQL warehouse or dbt transformation project yet.
-- No implemented production monitoring or automated deployment.
+```cmd
+dbt debug --project-dir dbt\orderflow --profiles-dir dbt\orderflow
+dbt build --project-dir dbt\orderflow --profiles-dir dbt\orderflow
+dbt test --project-dir dbt\orderflow --profiles-dir dbt\orderflow
+```
 
-These capabilities are planned for future phases.
+The dbt profile references environment variables instead of embedding credentials. Keep `.env`, local data, dbt build artifacts, and dbt logs outside version control.
 
-## 13. Next Phase
+## 13. Current Limitations
 
-The next development milestone is **PostgreSQL and dbt integration**.
+OrderFlow is a locally validated portfolio implementation, not a fully deployed production service.
 
-The objective is to extend OrderFlow from a local Parquet-based analytical platform into a SQL-accessible data warehouse with structured transformations, automated tests, and model documentation.
+- Storage is local Parquet plus a local PostgreSQL warehouse, not yet object storage.
+- Ingestion and Gold-to-PostgreSQL loading are full-refresh processes, not incremental CDC.
+- Jobs are run manually rather than scheduled and monitored by an orchestrator.
+- The dataset is historical; Kafka streaming and live ingestion are not implemented.
+- Data quality covers defined schemas, relationships, totals, and business rules; it is not an exhaustive field-by-field comparison for all warehouse rows.
+- The dbt reporting layer contains three views; no BI dashboard or cloud deployment is implemented yet.
+- PostgreSQL and dbt depend on a locally configured database, credentials, and source files not distributed with the repository.
+- Local Windows application-control policies can affect native Spark/Hadoop dependencies.
 
-Future phases will introduce orchestration, streaming, object storage, dashboards, and containerized deployment.
+These are candidates for subsequent phases, not missing steps in the completed Phase 4 integration.
+
+## 14. Next Phase
+
+**Phase 4 (PostgreSQL and dbt) is implemented and validated locally.** The next planned milestone is pipeline **orchestration with Apache Airflow**, followed by additional work on streaming, object storage, visualization, containerization, and cloud deployment.
 
 ---
 
-**Project status:** Bronze, Silver, and Gold pipelines implemented and validated locally. PostgreSQL and dbt integration is next.
+**Project status:** Phases 1–4 implemented and validated locally. Eight PostgreSQL Gold tables (551,462 records), three dbt marts, 35 PostgreSQL validation checks, and 44 dbt tests. Future platform capabilities remain planned.
