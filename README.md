@@ -7,7 +7,9 @@ The platform implements a complete batch data engineering workflow, covering dat
 
 The entire pipeline can be executed through a single Apache Airflow DAG, transforming nine raw CSV datasets into validated business reporting marts.
 
-**Project status: Phases 1–5 implemented and validated locally.**
+**Project status: v1.0 — Completed**
+
+OrderFlow v1.0 is a fully implemented and locally validated end-to-end batch data engineering platform, completed on 24 December 2026. All five implementation phases have been successfully executed and documented.
 
 ## 1. Project Highlights
 
@@ -68,11 +70,13 @@ Raw and processed datasets are excluded from version control.
 | Git and GitHub | Version control |
 | VS Code and Windows CMD | Development workflow |
 
-### Planned Technologies
+### Optional Future Technologies
+
+The following technologies are outside the completed v1.0 scope:
 
 - Apache Kafka — Event streaming.
 - MinIO / AWS S3 — Object storage.
-- Business intelligence dashboard.
+- Business intelligence dashboards.
 - Automated CI/CD and cloud deployment.
 - Production monitoring and observability.
 
@@ -109,7 +113,7 @@ flowchart TD
     AIRFLOW -. Orchestrates .-> ANALYTICS
     AIRFLOW -. Orchestrates .-> DBT
 
-    MARTS --> BI["BI Dashboard — Planned"]
+    MARTS -. Future enhancement .-> BI["Optional BI Dashboard"]
 ```
 
 The platform uses Medallion Architecture to separate raw ingestion, cleaned data and business-oriented analytical models.
@@ -486,7 +490,7 @@ See the [PostgreSQL architecture documentation](docs/postgresql_dbt_architecture
 
 ### 13.5 Configure Environment Variables
 
-Copy the provided configuration template:
+Copy the provided configuration template if a local `.env` file does not already exist:
 
 ```cmd
 copy .env.example .env
@@ -677,23 +681,31 @@ dbt docs generate --project-dir dbt\orderflow --profiles-dir dbt\orderflow
 - [PostgreSQL and dbt Architecture](docs/postgresql_dbt_architecture.md)
 - [Airflow Orchestration Architecture](docs/airflow_orchestration_architecture.md)
 
-## 16. Project Roadmap
+## 16. Release Scope and Future Enhancements
 
-### Completed
+### Version 1.0 — Completed
 
 - [x] Phase 1 — Bronze ingestion with PySpark.
 - [x] Phase 2 — Silver data transformation and quality validation.
 - [x] Phase 3 — Gold dimensional data modeling.
 - [x] Phase 4 — PostgreSQL warehouse and dbt.
 - [x] Phase 5 — Apache Airflow orchestration and containerization.
+- [x] End-to-end pipeline execution and validation.
+- [x] Architecture documentation and GitHub publishing.
 
-### Upcoming
+OrderFlow v1.0 is complete within its defined batch data engineering scope.
 
-- [ ] Kafka event streaming.
-- [ ] MinIO / AWS S3 object storage.
-- [ ] Business intelligence dashboard.
-- [ ] Automated CI/CD.
-- [ ] Cloud deployment and monitoring.
+### Optional Future Enhancements
+
+The following capabilities are outside the completed v1.0 scope and may be implemented in future versions or independent portfolio projects:
+
+- Apache Kafka event streaming.
+- MinIO or AWS S3 object storage.
+- Business intelligence dashboards.
+- Automated CI/CD.
+- Cloud deployment and production monitoring.
+
+These enhancements are not requirements for completing OrderFlow v1.0.
 
 ## 17. Current Limitations
 
@@ -706,12 +718,20 @@ OrderFlow is a production-style portfolio implementation that has been validated
 - PostgreSQL runs on the local host.
 - Docker-managed storage is local rather than distributed object storage.
 - Automatic scheduled execution and failure-injection testing have not yet been performed.
-- Cloud infrastructure, BI dashboards and streaming remain future enhancements.
+- Cloud infrastructure, BI dashboards and streaming remain optional future enhancements.
 
 The original Windows data lake is preserved separately from the Docker-generated Bronze, Silver and Gold data.
+
+## 18. Conclusion
+
+OrderFlow v1.0 demonstrates a complete, reproducible and successfully validated batch data engineering workflow using PySpark, Medallion Architecture, dimensional modeling, PostgreSQL, dbt, Apache Airflow and Docker.
+
+The platform successfully processes raw e-commerce datasets through multiple validation stages and generates analytical reporting marts through a single orchestrated pipeline.
+
+All five implementation phases are complete, with source code, architecture documentation, execution results and validation evidence maintained in this repository.
 
 ---
 
 **Built by Dhiraj Gyawali**
 
-OrderFlow demonstrates end-to-end data engineering skills across PySpark, data quality, Medallion Architecture, dimensional modeling, PostgreSQL, dbt, Apache Airflow and Docker.
+**Version: 1.0 | Status: Completed | Completion date: 24 December 2026**
