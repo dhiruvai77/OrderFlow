@@ -1,0 +1,45 @@
+name: orderflow-airflow
+
+services:
+  airflow:
+    image: orderflow-airflow:3.4.1-phase5-spark
+
+    build:
+      context: ..
+      dockerfile: airflow/Dockerfile
+
+    command: standalone
+
+    ports:
+      - "127.0.0.1:8081:8080"
+
+    env_file:
+      - ../.env
+
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__PARALLELISM: "1"
+      AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "1"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/orderflow-dags
+      AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
+      AIRFLOW__API__WORKERS: "1"
+
+      DB_HOST: host.docker.internal
+
+    volumes:
+      - ./dags:/opt/orderflow-dags:ro
+      - airflow-state:/opt/airflow
+
+      # Existing warehouse pipeline
+      - ../scripts:/opt/orderflow/scripts:ro
+      - ../data/gold:/opt/orderflow/data/gold:ro
+      - ../dbt/orderflow:/opt/orderflow/dbt/orderflow
+
+      # Isolated Spark pipeline
+      - ../scripts:/opt/orderflow-spark/scripts:ro
+      - spark-lake:/opt/orderflow-spark/data
+      - ../data/raw:/opt/orderflow-spark/data/raw:ro
+
+volumes:
+  airflow-state:
+  spark-lake:
